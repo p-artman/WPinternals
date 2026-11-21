@@ -27,7 +27,6 @@ namespace WPinternals.Models.Lumia
     internal class NokiaPhoneModel : IDisposable
     {
         internal const int DefaultTransferTimeoutMs = 30000;
-        internal const int FastProbeTimeoutMs = 3000;
 
         protected bool Disposed = false;
         internal readonly USBDevice Device = null;
@@ -41,26 +40,21 @@ namespace WPinternals.Models.Lumia
 
         public void SetTransferTimeout(int TimeoutMs)
         {
-            SetTransferTimeout(TimeoutMs, TimeoutMs);
-        }
-
-        public void SetTransferTimeout(int InputTimeoutMs, int OutputTimeoutMs)
-        {
-            if (Disposed || (Device == null))
+            if (Disposed || (Device == null) || (TimeoutMs < 0))
             {
                 return;
             }
 
             try
             {
-                if ((InputTimeoutMs >= 0) && (Device.InputPipe != null))
+                if (Device.InputPipe != null)
                 {
-                    Device.InputPipe.Policy.PipeTransferTimeout = InputTimeoutMs;
+                    Device.InputPipe.Policy.PipeTransferTimeout = TimeoutMs;
                 }
 
-                if ((OutputTimeoutMs >= 0) && (Device.OutputPipe != null))
+                if (Device.OutputPipe != null)
                 {
-                    Device.OutputPipe.Policy.PipeTransferTimeout = OutputTimeoutMs;
+                    Device.OutputPipe.Policy.PipeTransferTimeout = TimeoutMs;
                 }
             }
             catch (Exception ex)
